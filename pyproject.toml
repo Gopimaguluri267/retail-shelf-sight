@@ -1,0 +1,88 @@
+[project]
+name = "retail-shelf-sight"
+version = "0.1.0"
+description = "Watch store cameras for moments worth a second look; a person reviews every clip"
+readme = "README.md"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.0",
+    "httpx>=0.28.1",
+    "jinja2>=3.1.6",
+    "lap>=0.5.13",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.4",
+    "opencv-python-headless>=5.0.0.93",
+    "pandas>=3.1.1",
+    "pydantic>=2.14.3",
+    "python-multipart>=0.0.34",
+    "pyyaml>=6.0.3",
+    "torch>=2.15.0",
+    "ultralytics>=8.4.197",
+    "uvicorn>=0.55.0",
+]
+
+[project.optional-dependencies]
+local = ["ollama>=0.6.3"]  # a locally served judge model (judge.client.ollama_chat); not used by the app today
+
+[project.scripts]
+retail-shelf-sight = "retail_shelf_sight.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/retail_shelf_sight"]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+    "types-pyyaml>=6.0.12.20261122",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, import order, bugbear (likely bugs), pyupgrade, ruff's own checks
+select = ["E", "W", "F", "I", "B", "UP", "RUF"]
+ignore = [
+    "E501",    # long lines: the formatter wraps code; long strings and comments are left as they are
+    "RUF001",  # ambiguous characters: en dashes and curly quotes are intended in user-facing text
+    "RUF003",
+    "RUF046",  # int(round(x)): kept explicit, x is often a numpy float
+]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Form"]  # FastAPI's dependency pattern
+
+[tool.ruff.lint.isort]
+known-first-party = ["retail_shelf_sight"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src"]
+ignore_missing_imports = true   # cv2, ultralytics and others ship no type information
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+check_untyped_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers -m 'not slow'"
+markers = ["slow: needs the models (downloaded on first use) and a few minutes; run with -m slow"]
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient` is deprecated"]
+
+[[tool.mypy.overrides]]
+# Ultralytics' result types are unions (tensor, array or None) that its own API narrows at run time.
+module = ["ultralytics", "ultralytics.*"]
+follow_imports = "skip"

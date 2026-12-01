@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_parts.html" import pill %}
+{% block main %}
+  <h2>Clip {{ c.id }}</h2>
+  <p>
+    {{ pill(c.route) }} <b>{{ c.camera }}</b> · {{ c.start_utc | second }} – {{ c.end_utc[11:19] }} UTC
+    {%- if c.score is not none %} · score {{ '%.2f' | format(c.score) }}{% endif %}
+  </p>
+  <p class="muted">
+    {{ c.reason or '' }}. Green box = the person who set it off
+    {%- for label in group %}; {{ label }} = another person nearby{% endfor %}.
+    Hand moves at {{ c.move_secs }} s into the clip.
+  </p>
+
+  <div class="card">
+    <video controls preload="metadata" src="/files/{{ c.dir }}/clip.mp4"></video>
+  </div>
+
+  <div class="card">
+    <b>What happened?</b>
+    <form method="post" action="/clip/{{ c.id }}/label">
+      <p><textarea name="note" rows="2" placeholder="Optional note: what you saw, and when"></textarea></p>
+      <div class="btns">
+        {% for v in verdicts %}<button name="verdict" value="{{ v }}">{{ labels[v] }}</button>{% endfor %}
+      </div>
+    </form>
+    {% if history %}
+      <ul class="muted">
+        {% for lab in history %}
+          <li>{{ labels[lab.verdict] }} by {{ lab.reviewer or '' }} at {{ lab.created_utc | minute }}{% if lab.note %}: {{ lab.note }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+
+  {% if c.error %}
+    <div class="card"><b>The judge failed on this clip:</b> {{ c.error }}</div>
+  {% endif %}
+
+  <h3>Model answers</h3>
+  {% for a in answers %}
+    <div class="card">
+      <b>{{ a.verdict or 'invalid answer' }}</b> · {{ a.item_destination or '' }} · hands {{ a.hand_visibility or '' }}<br>
+      {{ (a.evidence or a.invalid or '')[:600] }}
+    </div>
+  {% else %}
+    <p class="muted">Not judged.</p>
+  {% endfor %}
+
+  {% if sent_sheet %}
+    <h3>Images sent to the model (faces blurred)</h3>
+    <img class="sheet" src="/files/{{ c.dir }}/sent_sheet.jpg" alt="images sent to the model">
+  {% else %}
+    <h3>Close-ups (not sent anywhere)</h3>
+    <img class="sheet" src="/files/{{ c.dir }}/sheet.jpg" alt="close-ups of the clip">
+  {% endif %}
+{% endblock %}

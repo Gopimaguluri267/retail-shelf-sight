@@ -1,0 +1,55 @@
+# App settings. Copy to configs/config.yaml (not committed) and edit. Secrets never go in this file:
+# write ${NAME} and set NAME as an environment variable (or in the .env file docker compose reads).
+# Relative paths are relative to the folder the app runs from.
+
+data_dir: data/live            # everything the app writes: clips, app.sqlite, logs. /data in Docker
+zones_dir: configs/cameras     # shelf-zone files, one per camera (retail-shelf-sight make-zones)
+mode: live                     # live: track each stream continuously (alerts ~30-60 s after the moment); segments: 5-min files (fallback)
+
+cameras:
+  - name: aisle_1              # letters, digits, - and _; used in file names and the review app
+    rtsp: "rtsp://${NVR_USER}:${NVR_PASSWORD}@${NVR_HOST}:554/cam/realmonitor?channel=1&subtype=0"
+    zones: example             # <zones_dir>/<zones>.yaml with shelf zones; omit for the arm-reach trigger
+    zones_size: [1024, 576]    # resolution the zones were drawn at; scaled to the stream's
+    enabled: true
+
+recorder:                      # segments mode only
+  segment_sec: 300             # one file per camera per 5 minutes
+  rtsp_transport: tcp
+
+worker:
+  encoder: libx264             # h264_videotoolbox on a Mac, libx264 elsewhere
+  min_free_gb: 5               # below this, new clips are not saved (shown on the summary page)
+  process_fps: 10              # segments mode: segments are converted to this frame rate before tracking
+  keep_segments: false         # segments mode: delete raw and converted segments once processed
+  processes: 2                 # segments mode: workers side by side (each claims its own segments)
+
+judge:
+  enabled: true
+  provider: together           # OpenRouter provider (zero data retention); deepinfra also works and supports a seed
+  store_description: a store   # how the store is described to the model, e.g. "a pharmacy that also sells cosmetics"
+  daily_budget_usd: 5.00       # judging stops for the day at this spend; clips with a hand move go first
+  concurrency: 4               # clips judged at once (each asks 3 answers in parallel)
+  dry_run: false               # true: blur and prepare as if sending, send nothing (tests)
+  # API key: the OPENROUTER_API_KEY environment variable, or the file ~/.config/openrouter/key
+
+alerts:
+  enabled: true
+  channel: log                 # log | ntfy (more to come)
+  max_per_day: 10              # per store
+  ntfy_topic_env: NTFY_TOPIC   # for channel: ntfy; the topic works like a password, make it long and random
+  # ntfy_server: https://ntfy.sh   # or your own ntfy server
+  review_url: http://localhost:8765   # link included in the alert
+
+audit:
+  windows_per_camera_per_day: 20      # random un-triggered stretches added to the review queue
+  window_sec: 20
+
+review:
+  host: 127.0.0.1                     # this machine only; reach it remotely through a private tunnel
+  port: 8765
+  password_env: REVIEW_PASSWORD       # environment variable with the review password (required, 12+ characters)
+
+retention:
+  uninteresting_hours: 12             # files of dropped / unjudged clips are deleted after this; their records stay
+  # keep_days: 90                     # optional: delete every clip's files after this, labelled or not

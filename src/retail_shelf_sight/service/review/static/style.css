@@ -1,0 +1,118 @@
+/* The review app. Colours follow the system's light or dark setting. */
+
+:root {
+  --bg: #f7f6f3;
+  --card: #fff;
+  --ink: #1d2330;
+  --muted: #5d6676;
+  --line: #e2e0da;
+  --alert: #c2410c;
+  --review: #b7791f;
+  --audit: #4a6fa5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171c;
+    --card: #1e2128;
+    --ink: #e8e9ec;
+    --muted: #9aa2b1;
+    --line: #2e323b;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 -apple-system, system-ui, sans-serif;
+}
+
+header {
+  display: flex;
+  gap: 20px;
+  align-items: baseline;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+header b { font-size: 17px; }
+header a { color: var(--muted); text-decoration: none; }
+header a:hover, header a:focus-visible { color: var(--ink); }
+
+main { max-width: 1180px; margin: 0 auto; padding: 16px; }
+
+/* A clip in a list */
+.row {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 8px 0;
+  text-decoration: none;
+  color: inherit;
+}
+.row img { width: 120px; height: 68px; object-fit: cover; border-radius: 4px; }
+
+/* Route labels */
+.pill {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+}
+.alert { background: var(--alert); }
+.review_queue { background: var(--review); }
+.audit { background: var(--audit); }
+.other { background: var(--muted); }
+
+.muted { color: var(--muted); font-size: 13px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin: 12px 0;
+}
+
+video, img.sheet { width: 100%; border-radius: 6px; }
+
+/* Verdict buttons */
+.btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.btns button {
+  font: inherit;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+.btns button:hover, .btns button:focus-visible { outline: 2px solid var(--ink); }
+
+textarea {
+  width: 100%;
+  font: inherit;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+table { border-collapse: collapse; width: 100%; }
+td, th {
+  text-align: left;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,14 @@
+# Shelf zones for one camera, in the pixel coordinates of the frame they were drawn on (set that
+# frame's size as `zones_size` in configs/config.yaml). Make them with `retail-shelf-sight make-zones`
+# on an empty-store image from `retail-shelf-sight clean-plate`. All pieces are treated as one shelf area.
+zones:
+  shelf_left:
+  - [40, 120]
+  - [300, 80]
+  - [320, 540]
+  - [60, 560]
+  shelf_right:
+  - [700, 90]
+  - [980, 130]
+  - [960, 620]
+  - [690, 560]

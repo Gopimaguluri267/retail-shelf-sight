@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Report: {{ video }}</title>
+  <style>{{ css }}</style>
+</head>
+<body>
+  <h1>Report: {{ video }}</h1>
+  <p>
+    An alert only ever means <b>go offer help</b>. {{ rows | length }} clips;
+    {{ rows | selectattr('route', 'eq', 'alert') | list | length }} alert,
+    {{ rows | selectattr('route', 'eq', 'review_queue') | list | length }} review queue.
+  </p>
+
+  {% for r in rows if r.route in ('alert', 'review_queue') %}
+    <div class="clip {{ r.route }}">
+      <h3>{{ r.id }} — {{ r.route | replace('_', ' ') }} (score {{ '%.2f' | format(r.score) }})</h3>
+      <p>
+        {{ r.reason }}. Tracks {{ r.track_ids }};
+        group {% for label, tracks in r.group.items() %}{{ label }}: tracks {{ tracks }}{% if not loop.last %}, {% endif %}{% else %}none{% endfor %};
+        hand moves at {{ r.move_secs }} s.
+      </p>
+      {% for a in r.answers %}
+        <div class="answer">
+          <b>{{ a.verdict or 'invalid' }}</b> · {{ a.item_destination or '' }} · hands {{ a.hand_visibility or '' }}<br>
+          {{ a.evidence or a.invalid or '' }}
+        </div>
+      {% endfor %}
+      <img src="{{ r.sheet }}" alt="images sent for {{ r.id }}">
+    </div>
+  {% endfor %}
+
+  <h2>All clips</h2>
+  <table>
+    <tr><th>clip</th><th>route</th><th>score</th><th>person px</th><th>reason</th></tr>
+    {% for r in rows %}
+      <tr><td>{{ r.id }}</td><td>{{ r.route }}</td><td>{{ r.score }}</td><td>{{ r.person_height_px }}</td><td>{{ r.reason }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>Dropped by the trigger</h2>
+  <table>
+    <tr><th>what</th><th>track</th><th>at (s)</th><th>why</th></tr>
+    {% for d in dropped %}
+      <tr><td>{{ d.what }}</td><td>{{ d.track_id }}</td><td>{{ d.t_sec }}</td><td>{{ d.why }}</td></tr>
+    {% endfor %}
+  </table>
+</body>
+</html>

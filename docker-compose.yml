@@ -1,0 +1,24 @@
+# The app on any machine with Docker: laptop, cloud VM or a box in the store.
+#   cp configs/config.example.yaml configs/config.yaml   # cameras, budgets, alert channel
+#   cp .env.example .env                                 # secrets (NVR login, OpenRouter key, review password)
+#   docker compose up -d --build
+# Live mode: one tracker process per enabled camera plus the review app, all in this container.
+# Data (clips, app.sqlite) lives in ./data/live on the host; it must be writable by user ID 1000.
+services:
+  app:
+    build: .
+    image: retail-shelf-sight
+    restart: unless-stopped
+    env_file: .env
+    command: run
+    volumes:
+      - ./configs/config.yaml:/app/configs/config.yaml:ro
+      - ./configs/cameras:/app/configs/cameras:ro   # shelf zones
+      - ./data/live:/data
+    ports:
+      - "127.0.0.1:8765:8765"   # localhost only; reach it remotely through a private tunnel (e.g. Cloudflare Access or Tailscale), not the open internet
+    # On an NVIDIA GPU server, uncomment:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices: [{driver: nvidia, count: all, capabilities: [gpu]}]

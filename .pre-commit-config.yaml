@@ -1,0 +1,35 @@
+# Checks before every commit: `uv run pre-commit install` once, then they run on `git commit`.
+# Run on everything by hand with `uv run pre-commit run --all-files`. CI runs the same checks.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: ["--fix"]
+      - id: ruff-format
+
+  # This repo is public: footage, faces, store layouts, models and secrets never go in it.
+  - repo: local
+    hooks:
+      - id: no-media-or-models
+        name: no images, video, models or databases
+        language: fail
+        entry: "Images, video, model files and databases stay out of this public repo (data/ and models/ are gitignored):"
+        files: '\.(jpe?g|png|gif|bmp|webp|mp4|mkv|mov|avi|dav|h26[45]|pt|pth|onnx|task|sqlite3?|db|pkl)$'
+      - id: no-real-zones-or-secrets
+        name: no real shelf zones, local config or secrets
+        language: fail
+        entry: "Real zone files, configs/config.yaml and .env stay local (only configs/cameras/example.yaml is committed):"
+        files: '^(configs/cameras/(?!example\.yaml$).+|configs/config\.yaml|\.env)$'

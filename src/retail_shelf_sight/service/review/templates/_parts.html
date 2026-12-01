@@ -1,0 +1,17 @@
+{# Pieces shared by the pages. #}
+
+{% macro pill(route) -%}
+  <span class="pill {{ route if route in queue_routes else 'other' }}">{{ route | replace('_', ' ') }}</span>
+{%- endmacro %}
+
+{% macro clip_row(c) -%}
+  <a class="row" href="/clip/{{ c.id }}">
+    <img src="/files/{{ c.dir }}/sheet.jpg" alt="">
+    <div>
+      {{ pill(c.route) }} <b>{{ c.camera }}</b> {{ c.start_utc | minute }} UTC
+      {%- if c.score is not none %} · score {{ '%.2f' | format(c.score) }}{% endif %}
+      <div class="muted">{{ c.reason or '' }}</div>
+    </div>
+    {% if c.verdict %}<span class="muted">{{ labels[c.verdict] }}</span>{% endif %}
+  </a>
+{%- endmacro %}

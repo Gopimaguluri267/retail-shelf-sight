@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block main %}
+  <h2>{{ day }} (UTC)</h2>
+
+  {% if live %}
+    <div class="card">
+      <table>
+        <tr><th>Camera (live)</th><th>Status</th><th>Last sign (UTC)</th><th>Lag s</th><th>Frames dropped</th><th>Clips waiting</th><th>Clip ready after (s)</th></tr>
+        {% for r in live %}
+          <tr>
+            <td>{{ r.camera }}</td>
+            <td>{% if r.silent %}<b>no signal</b>{% else %}live{% endif %}</td>
+            <td>{{ r.utc[11:19] }}</td><td>{{ r.lag_sec }}</td><td>{{ r.frames_dropped }}</td><td>{{ r.clips_waiting }}</td>
+            <td>{{ r.median_delay_sec if r.median_delay_sec is not none else '' }}</td>
+          </tr>
+        {% endfor %}
+      </table>
+    </div>
+  {% endif %}
+
+  {% if stale %}
+    <div class="card"><b>No new recording for 20+ minutes:</b> {{ stale | join(', ') }}</div>
+  {% endif %}
+
+  {% if cameras %}
+    <div class="card">
+      <table>
+        <tr><th>Camera (segments)</th><th>Segments</th><th>Failed</th><th>Clips</th><th>Last segment (UTC)</th></tr>
+        {% for r in cameras %}
+          <tr><td>{{ r.camera }}</td><td>{{ r.segments }}</td><td>{{ r.failed }}</td><td>{{ r.clips or 0 }}</td><td>{{ (r.last_segment or '') | minute }}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  {% endif %}
+
+  <div class="card">
+    <table>
+      <tr><th>Clips by route</th><th></th></tr>
+      {% for route, n in routes %}<tr><td>{{ route | replace('_', ' ') }}</td><td>{{ n }}</td></tr>{% endfor %}
+    </table>
+  </div>
+
+  <div class="card">
+    <table>
+      <tr><th>Reviewed</th><th></th></tr>
+      {% for verdict, n in reviewed %}<tr><td>{{ labels.get(verdict, verdict) }}</td><td>{{ n }}</td></tr>{% endfor %}
+    </table>
+  </div>
+
+  <div class="card">
+    Free disk: <b>{{ free_gb }} GB</b>{% if low_disk %} — <b>low: new clips are not being saved</b>{% endif %}
+  </div>
+  <div class="card">
+    Judge spend today: <b>${{ '%.2f' | format(spend) }}</b> of ${{ '%.2f' | format(budget) }} ·
+    alerts: {% for status, n in alerts %}{{ status }} {{ n }}{% if not loop.last %}, {% endif %}{% else %}none{% endfor %}
+  </div>
+{% endblock %}

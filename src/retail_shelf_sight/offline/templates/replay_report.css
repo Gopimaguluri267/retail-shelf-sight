@@ -1,0 +1,13 @@
+/* The replay report: one self-contained page (this stylesheet is inlined when it is written). */
+
+body { font: 14px/1.45 -apple-system, system-ui, sans-serif; margin: 24px; max-width: 1200px; color: #1d2330; }
+h2 { margin-top: 32px; }
+
+.clip { border: 1px solid #d5d9e2; border-radius: 8px; padding: 12px 16px; margin: 16px 0; }
+.alert { border-left: 6px solid #c2410c; }
+.review_queue { border-left: 6px solid #ca8a04; }
+.answer { background: #f6f7f9; padding: 6px 10px; margin: 6px 0; border-radius: 6px; }
+
+img { width: 100%; margin-top: 8px; }
+table { border-collapse: collapse; }
+td, th { border-bottom: 1px solid #e3e6ec; padding: 4px 10px; text-align: left; font-variant-numeric: tabular-nums; }

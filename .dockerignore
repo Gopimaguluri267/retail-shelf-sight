@@ -1,0 +1,8 @@
+# Only what the image needs is sent to Docker: never secrets, footage, models or local settings.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!src/
+**/__pycache__

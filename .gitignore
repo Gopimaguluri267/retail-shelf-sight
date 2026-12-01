@@ -1,0 +1,15 @@
+__pycache__/
+*.py[oc]
+.venv/
+.DS_Store
+# models (downloaded), data written by the app, local settings and secrets
+/models
+/data
+configs/config.yaml
+# Real shelf zones describe a real store's layout: only the example is committed.
+configs/cameras/*
+!configs/cameras/example.yaml
+.env
+# test and tool output
+.coverage
+htmlcov/

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "_parts.html" import clip_row %}
+{% block main %}
+  <h2>{{ heading }} ({{ clips | length }})</h2>
+  {% if intro %}<p class="muted">{{ intro }}</p>{% endif %}
+  {% for c in clips %}
+    {{ clip_row(c) }}
+  {% else %}
+    <p>Nothing here.</p>
+  {% endfor %}
+{% endblock %}
