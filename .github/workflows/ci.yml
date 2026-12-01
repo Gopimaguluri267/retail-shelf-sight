@@ -62,7 +62,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: Free disk space (the image includes PyTorch with CUDA)
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
       - uses: docker/build-push-action@v6
         with:
           context: .
