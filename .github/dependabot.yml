@@ -16,3 +16,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # The Python version is chosen on purpose (.python-version, uv.lock): patch updates only
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
